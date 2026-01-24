@@ -1,0 +1,36 @@
+version: '3'
+
+vars:
+  GO_SOURCES: '{apps,cmd,internal}/**/*.go'
+
+tasks:
+  build:
+    sources:
+      - "{{.GO_SOURCES}}"
+    cmds:
+      - go build -o out/shizuku cmd/main.go
+  configmax:
+    watch: true
+    sources:
+      - "apps/**/*"
+    cmds:
+      - go run cmd/main.go sync
+  run:
+    cmds:
+      - go run cmd/main.go {{.CLI_ARGS}}
+  lint:
+    sources:
+      - "{{.GO_SOURCES}}"
+    cmds:
+      - go fmt ./...
+  test:
+    sources:
+      - "{{.GO_SOURCES}}"
+    cmds:
+      - go test {{.CLI_ARGS}} ./...
+  install:
+    deps:
+      - build
+    cmds:
+      - mv out/shizuku "$(go env GOPATH)/bin/"
+
