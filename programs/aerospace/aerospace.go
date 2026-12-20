@@ -11,10 +11,23 @@ import (
 //go:embed all:contents
 var contents embed.FS
 
-type App struct{}
+// Rule runs aerospace commands when a window of the given app id is detected.
+type Rule struct {
+	AppID string
+	Run   []string
+}
 
-func New() *App {
-	return &App{}
+// Options configures aerospace. The zero value has no window rules.
+type Options struct {
+	Rules []Rule
+}
+
+type App struct {
+	opts Options
+}
+
+func New(opts Options) *App {
+	return &App{opts: opts}
 }
 
 func (a *App) Name() string {
@@ -37,6 +50,7 @@ func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
 	data := map[string]any{
 		"Gaps":        ctx.Styles.Gaps,
 		"GapOverride": ctx.Styles.GapOverride,
+		"Rules":       a.opts.Rules,
 	}
 
 	fileMap, err := app.GenerateAppFiles("aerospace", contents, data, ctx.OutDir)

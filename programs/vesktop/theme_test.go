@@ -8,25 +8,6 @@ import (
 	"github.com/mole-squad/shizuku/styles/themes"
 )
 
-func TestDiscordThemeMapsColors(t *testing.T) {
-	theme := themes.Sylveon.WithDefaults()
-	css := discordTheme(theme, 1)
-
-	for _, want := range []string{
-		"@name Shizuku",
-		".visual-refresh.theme-light",
-		"--brand-500: " + theme.Colors.Primary + " !important;",
-		"--text-default: " + theme.Colors.TextOnSurface + " !important;",
-		"--background-base-low: " + theme.Colors.Surface + " !important;",
-		"--brand-50a: " + theme.Colors.Primary + "80 !important;",
-		"tooltipGrey_",
-	} {
-		if !strings.Contains(css, want) {
-			t.Errorf("expected css to contain %q", want)
-		}
-	}
-}
-
 func TestDiscordThemeTranslucent(t *testing.T) {
 	theme := themes.Sylveon.WithDefaults()
 

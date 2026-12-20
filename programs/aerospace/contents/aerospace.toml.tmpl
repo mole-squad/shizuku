@@ -137,64 +137,8 @@ T = 'main'
   'main'
 ]
 
-
-# Rex
+{{ range .Rules }}
 [[on-window-detected]]
-if.app-id = 'com.superlogical.rex'
-run = [ 'move-node-to-workspace T --focus-follows-window' ]
-
-# Finder
-[[on-window-detected]]
-if.app-id = 'com.apple.finder'
-run = [ 'layout floating', 'move-node-to-workspace 1' ]
-
-# Chrome
-[[on-window-detected]]
-if.app-id = 'com.google.Chrome'
-run = [ 'move-node-to-workspace 2' ]
-
-# Firefox
-[[on-window-detected]]
-if.app-id = 'org.mozilla.firefox'
-run = [ 'move-node-to-workspace 2' ]
-
-# Vesktop
-[[on-window-detected]]
-if.app-id = 'dev.vencord.vesktop'
-run = [ 'move-node-to-workspace 3' ]
-
-# Slack
-[[on-window-detected]]
-if.app-id = 'com.tinyspeck.slackmacgap'
-run = [ 'move-node-to-workspace 3' ]
-
-# Zoom
-[[on-window-detected]]
-if.app-id = 'us.zoom.xos'
-run = [ 'move-node-to-workspace 4 --focus-follows-window' ]
-
-# Obsidian
-[[on-window-detected]]
-if.app-id = 'md.obsidian'
-run = [ 'move-node-to-workspace 5' ]
-
-# Notion
-[[on-window-detected]]
-if.app-id = 'notion.id'
-run = [ 'move-node-to-workspace 5' ]
-
-# TickTick
-[[on-window-detected]]
-if.app-id = 'com.TickTick.task.mac'
-run = [ 'move-node-to-workspace 6 --focus-follows-window' ]
-
-# Mail
-[[on-window-detected]]
-if.app-id = 'com.apple.mail'
-run = [ 'move-node-to-workspace 8' ]
-
-# Proton Mail
-[[on-window-detected]]
-if.app-id = 'ch.protonmail.desktop'
-run = [ 'move-node-to-workspace 8' ]
-
+if.app-id = '{{ .AppID }}'
+run = [ {{ range $i, $c := .Run }}{{ if $i }}, {{ end }}'{{ $c }}'{{ end }} ]
+{{ end }}

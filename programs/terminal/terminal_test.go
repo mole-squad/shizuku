@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mole-squad/shizuku/app"
 	"github.com/mole-squad/shizuku/pkg"
 )
 
@@ -33,7 +34,7 @@ func TestInstall_ContinuesPastFailures(t *testing.T) {
 		func(repo, dest string) error { return errors.New("clone failed") },
 	)
 
-	err := New().Install(nil)
+	err := New(Options{}).Install(nil)
 	if err == nil {
 		t.Fatal("expected joined error")
 	}
@@ -187,5 +188,23 @@ func TestEnsureLine_Idempotent(t *testing.T) {
 	got, _ := os.ReadFile(path)
 	if strings.Count(string(got), "shizuku.zshenv") != 1 {
 		t.Errorf("got %q", got)
+	}
+}
+
+func TestEnv_AliasesComeFromOptions(t *testing.T) {
+	env, err := New(Options{}).Env()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(env.Aliases) != 0 {
+		t.Fatalf("default must add no aliases, got %v", env.Aliases)
+	}
+
+	env, err = New(Options{Aliases: []app.Alias{{Name: "c", Command: "clear"}}}).Env()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(env.Aliases) != 1 || env.Aliases[0].Name != "c" {
+		t.Fatalf("got %v", env.Aliases)
 	}
 }

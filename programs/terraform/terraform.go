@@ -48,12 +48,3 @@ func (a *App) AgentConfig() app.AgentConfig {
 		},
 	}
 }
-
-func (a *App) Env() (*app.EnvSetup, error) {
-	return &app.EnvSetup{
-		Aliases: []app.Alias{
-			{Name: "tf", Command: "tofu"},
-			{Name: "tfmt", Command: "tofu fmt -recursive"},
-		},
-	}, nil
-}

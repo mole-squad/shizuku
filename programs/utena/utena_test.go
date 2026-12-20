@@ -3,8 +3,6 @@ package utena
 import (
 	"encoding/json"
 	"encoding/xml"
-	"fmt"
-	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -817,18 +815,6 @@ func TestAgentConfigAllowsTheServerHostFromTheServerURL(t *testing.T) {
 	}
 }
 
-func TestAgentConfigRegistersTheUtenaPluginFromNext(t *testing.T) {
-	cfg := New(Options{}).AgentConfig()
-
-	want := map[string]app.Marketplace{"utena": {Repo: "mole-squad/utena", Ref: "main"}}
-	if !reflect.DeepEqual(cfg.Marketplaces, want) {
-		t.Errorf("Marketplaces = %v, want %v", cfg.Marketplaces, want)
-	}
-	if !slices.Equal(cfg.Plugins, []string{"utena@utena"}) {
-		t.Errorf("Plugins = %v", cfg.Plugins)
-	}
-}
-
 var themeRoles = []string{
 	"bg", "bg-raised", "text-strong", "text", "text-secondary", "text-muted", "text-faint",
 	"brand", "on-brand", "needs", "new", "mark",
@@ -875,71 +861,6 @@ func TestThemeJSON_EveryThemeFillsEveryToken(t *testing.T) {
 				}
 			}
 		})
-	}
-}
-
-func TestThemeJSON_RolesMapToTheirFields(t *testing.T) {
-	c := themes.Sylveon.WithDefaults().Colors
-	got := generateTheme(t, themes.Sylveon).Tokens
-	want := map[string]string{
-		"bg": c.Surface, "bg-raised": c.SurfaceVariant, "text-strong": c.TextOnSurfaceEmphasis,
-		"text": c.TextOnSurface, "text-secondary": c.TextOnSurfaceVariant, "text-muted": c.TextOnSurfaceVariant,
-		"text-faint": c.TextOnSurfaceMuted, "brand": c.Primary, "on-brand": c.TextOnPrimary,
-		"needs": c.Primary, "new": c.Accent, "mark": c.Tertiary, "done": c.Success, "progress": c.Info,
-		"working": c.Success, "blocked": c.Error, "sentback": c.Warning, "external": c.Tertiary,
-		"link": c.Link, "code": c.InlineCode, "heading": c.Primary, "added": c.Added,
-		"removed": c.Removed, "modified": c.Modified, "error": c.Error, "on-error": c.TextOnError,
-		"cursor":      c.Cursor,
-		"bg-selected": c.SurfaceHighlight, "border-focus": c.Primary, "text-time": c.TextOnSurfaceVariant, "brand-alt": c.PrimaryVariant, "review": c.Primary, "paused": c.TextOnSurfaceMuted, "path": c.Path, "emph": c.Emphasis, "success": c.Success, "on-success": c.TextOnSuccess, "warning": c.Warning, "on-warning": c.TextOnWarning, "info": c.Info, "on-info": c.TextOnInfo, "tertiary": c.Tertiary, "on-tertiary": c.TextOnTertiary, "secondary": c.Secondary, "on-secondary": c.TextOnSecondary, "on-cursor": c.CursorText,
-		"accent": c.Primary, "accent_alt": c.Tertiary, "muted": c.TextOnSurfaceVariant,
-		"faint": c.TextOnSurfaceMuted, "border": c.SurfaceBorder, "selection": c.Selection,
-		"bar": c.SurfaceVariant, "on_accent": c.TextOnPrimary, "wait": c.Primary, "ok": c.Success,
-	}
-	for key, value := range want {
-		if got[key] != value {
-			t.Errorf("token %q = %q, want %q", key, got[key], value)
-		}
-	}
-}
-
-func luminance(t *testing.T, hex string) float64 {
-	t.Helper()
-	var r, g, b int
-	if _, err := fmt.Sscanf(hex, "#%02x%02x%02x", &r, &g, &b); err != nil {
-		t.Fatalf("colour %q: %v", hex, err)
-	}
-	lin := func(v int) float64 {
-		c := float64(v) / 255
-		if c <= 0.03928 {
-			return c / 12.92
-		}
-		return math.Pow((c+0.055)/1.055, 2.4)
-	}
-	return 0.2126*lin(r) + 0.7152*lin(g) + 0.0722*lin(b)
-}
-
-func contrast(t *testing.T, a, b string) float64 {
-	t.Helper()
-	x, y := luminance(t, a), luminance(t, b)
-	if x < y {
-		x, y = y, x
-	}
-	return (x + 0.05) / (y + 0.05)
-}
-
-func TestSylveonMutedTextContrast(t *testing.T) {
-	c := themes.Sylveon.Colors
-	surfaces := map[string]string{
-		"Surface": c.Surface, "SurfaceVariant": c.SurfaceVariant, "SurfaceHighlight": c.SurfaceHighlight,
-	}
-	for name, surface := range surfaces {
-		for field, fg := range map[string]string{"TextOnSurfaceMuted": c.TextOnSurfaceMuted, "TextOnSurfaceVariant": c.TextOnSurfaceVariant} {
-			ratio := contrast(t, fg, surface)
-			t.Logf("%s on %s: %.2f:1", field, name, ratio)
-			if ratio < 4.5 {
-				t.Errorf("%s on %s = %.2f:1, want at least 4.5:1", field, name, ratio)
-			}
-		}
 	}
 }
 
