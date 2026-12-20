@@ -104,41 +104,19 @@ f = [ 'layout floating tiling', 'mode main' ]
 backspace = [ 'close-all-windows-but-current', 'mode main' ]
 
 
+{{ if .Monitors }}
 [workspace-to-monitor-force-assignment]
-T = 'main'
-
-# Home
-1 = 'main'
-
-# Zoom
-4 = 'main'
-
-# Notes
-5 = [
-  'secondary',
-  'main'
-]
-
-# Unused
-6 = [
-  'secondary',
-  'main'
-]
-
-# Unused
-7 = [
-  'secondary',
-  'main'
-]
-
-# Mail
-8 = [
-  'secondary',
-  'main'
-]
-
-{{ range .Rules }}
+{{- range .Monitors }}
+{{ .Workspace }} = [ {{ range $i, $m := .Monitors }}{{ if $i }}, {{ end }}'{{ $m }}'{{ end }} ]
+{{- end }}
+{{ end }}
+{{- range .Floating }}
+[[on-window-detected]]
+if.app-id = '{{ . }}'
+run = [ 'layout floating' ]
+{{ end }}
+{{- range .Workspaces }}
 [[on-window-detected]]
 if.app-id = '{{ .AppID }}'
-run = [ {{ range $i, $c := .Run }}{{ if $i }}, {{ end }}'{{ $c }}'{{ end }} ]
+run = [ 'move-node-to-workspace {{ .Workspace }}{{ if .FocusFollows }} --focus-follows-window{{ end }}' ]
 {{ end }}
