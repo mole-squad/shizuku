@@ -15,7 +15,7 @@ import (
 
 const configFile = "opencode.jsonc"
 
-var personal = Options{Provider: "local", BaseURL: "{env:LLM_URL}", APIKey: "{env:LLM_API_KEY}", Large: "qwen3.5-9b", Small: "qwen3.5-9b", Context: 131072}
+var local = Options{Provider: "local", BaseURL: "{env:LLM_URL}", APIKey: "{env:LLM_API_KEY}", Large: "qwen3.5-9b", Small: "qwen3.5-9b", Context: 131072}
 
 var guardAsks = []string{"*>*", "*--output*", "*--no-index*", "*--ext-diff*", "*--textconv*", "*--web*", "*--watch*", "gh * -w*"}
 
@@ -115,7 +115,7 @@ func keysWith(es []entry, action string) []string {
 }
 
 func TestGenerateIsValidCommentFreeJSONWithTheSchema(t *testing.T) {
-	for _, opts := range []Options{{}, personal} {
+	for _, opts := range []Options{{}, local} {
 		data := render(t, opts)
 		if !json.Valid(data) {
 			t.Fatalf("not valid JSON:\n%s", data)
@@ -149,7 +149,7 @@ func TestGenerateWithoutAProviderHasNoProviderOrModel(t *testing.T) {
 }
 
 func TestGenerateWithAProviderWritesOnlyEnvPlaceholders(t *testing.T) {
-	data := render(t, personal)
+	data := render(t, local)
 	top := entries(t, data)
 	if value(top, "model") != "local/qwen3.5-9b" || value(top, "small_model") != "local/qwen3.5-9b" {
 		t.Errorf("models %q %q", value(top, "model"), value(top, "small_model"))
@@ -187,7 +187,7 @@ func TestGenerateRefusesAProviderValueThatIsNotAnEnvPlaceholder(t *testing.T) {
 }
 
 func TestGenerateWritesASecondModelWhenSmallDiffers(t *testing.T) {
-	opts := personal
+	opts := local
 	opts.Small = "tiny"
 	top := entries(t, render(t, opts))
 	models := child(t, child(t, child(t, top, "provider"), "local"), "models")
@@ -197,7 +197,7 @@ func TestGenerateWritesASecondModelWhenSmallDiffers(t *testing.T) {
 }
 
 func TestGenerateUsesTheLargeModelWhenSmallIsEmpty(t *testing.T) {
-	opts := personal
+	opts := local
 	opts.Small = ""
 	top := entries(t, render(t, opts))
 	models := child(t, child(t, child(t, top, "provider"), "local"), "models")
@@ -208,7 +208,7 @@ func TestGenerateUsesTheLargeModelWhenSmallIsEmpty(t *testing.T) {
 
 func permission(t *testing.T) []entry {
 	t.Helper()
-	return child(t, entries(t, render(t, personal)), "permission")
+	return child(t, entries(t, render(t, local)), "permission")
 }
 
 func TestPermissionStartsWithTheCatchAllAsk(t *testing.T) {

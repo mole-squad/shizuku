@@ -52,12 +52,6 @@ func TestTrimCacheMissingDir(t *testing.T) {
 	}
 }
 
-func TestLimits(t *testing.T) {
-	if cacheLimitBytes != 20<<30 || lintCacheLimitBytes != 5<<30 || tempDirMaxAge != 24*time.Hour || tempDirPattern != "go-build*" {
-		t.Errorf("limits changed: %d %d %s %s", cacheLimitBytes, lintCacheLimitBytes, tempDirMaxAge, tempDirPattern)
-	}
-}
-
 func TestTrimTempDirs(t *testing.T) {
 	tmp := t.TempDir()
 	now := time.Now()

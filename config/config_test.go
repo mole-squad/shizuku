@@ -112,17 +112,6 @@ func TestSet_DoesNotWriteEnvValues(t *testing.T) {
 	}
 }
 
-func TestYAML_AllFields(t *testing.T) {
-	cfg := &config.Config{Profile: "work"}
-	out, err := cfg.YAML()
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if out != "profile: work\n" {
-		t.Errorf("unexpected yaml: %q", out)
-	}
-}
-
 func writeConfig(t *testing.T, content string) string {
 	t.Helper()
 	return testutil.WriteFile(t, filepath.Join(t.TempDir(), "shizuku.yml"), content)

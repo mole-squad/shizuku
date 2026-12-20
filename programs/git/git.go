@@ -230,9 +230,5 @@ func mergeGitConfig(outDir string, identities []Identity) (string, error) {
 func (a *App) Env() (*app.EnvSetup, error) {
 	return &app.EnvSetup{
 		InitScripts: []string{gitCompletionInit},
-		Aliases: []app.Alias{
-			{Name: "gsu", Command: "git status -uno"},
-			{Name: "gittouch", Command: "git pull --rebase && git commit -m 'touch' --allow-empty && git push"},
-		},
 	}, nil
 }

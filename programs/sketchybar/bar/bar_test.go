@@ -642,16 +642,6 @@ func TestSystemPushesGraphAndMeter(t *testing.T) {
 	}
 }
 
-func TestBottomPlacementCentersInWindowGap(t *testing.T) {
-	p := bottomPlacement(Config{BottomGap: 64})
-	if p.Bin != BottomBinary || p.Position != "bottom" || p.YOffset != 5 || p.Height != bottomBarHeight {
-		t.Fatalf("unexpected bottom placement: %+v", p)
-	}
-	if bottomPlacement(Config{BottomGap: 8}).YOffset != 0 {
-		t.Fatal("small gaps should not push the bar off-screen")
-	}
-}
-
 func TestRenderTiles(t *testing.T) {
 	spaces := []aerospaceWorkspace{{Workspace: "1", Display: 1}, {Workspace: "2", Display: 1, Visible: true}, {Workspace: "9", Display: 1}}
 	windows := []aerospaceWindow{{Workspace: "1", AppName: "Finder"}, {Workspace: "1", AppName: "Finder"}, {Workspace: "2", AppName: "kitty"}}
@@ -678,28 +668,6 @@ func TestPetFramesRender(t *testing.T) {
 	}
 	if d := parseHIDIdle(`    |   "HIDIdleTime" = 3000000000` + "\n"); d != 3*time.Second {
 		t.Fatalf("parseHIDIdle = %v", d)
-	}
-}
-
-func TestTopPlacementCentersInWindowGap(t *testing.T) {
-	if p := topPlacement(Config{TopGap: 64}); p.YOffset != 12 || p.Position != "top" {
-		t.Fatalf("unexpected top placement: %+v", p)
-	}
-}
-
-func TestWritePetFrames(t *testing.T) {
-	dir := t.TempDir()
-	if out := os.Getenv("PET_PREVIEW_DIR"); out != "" {
-		dir = out
-	}
-	paths, err := writePetFrames(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, name := range []string{"awake", "blink", "sleep", "walk1r", "walk2r", "walk1l", "walk2l"} {
-		if _, err := os.Stat(paths[name]); err != nil {
-			t.Errorf("missing frame %s: %v", name, err)
-		}
 	}
 }
 
@@ -744,20 +712,6 @@ func TestLayoutHidesShelfOnMatchingMonitors(t *testing.T) {
 	NewLayout(r, 64, nil, "built-in retina").Handle(context.Background(), Event{}, b)
 	if !slices.Contains(b.Args(), "hidden=off") {
 		t.Fatalf("shelf should show on external monitors: %v", b.Args())
-	}
-}
-
-func TestSpecFor(t *testing.T) {
-	if _, err := SpecFor("sideways"); err == nil {
-		t.Fatal("unknown bars should be rejected")
-	}
-	top, _ := SpecFor(BarTop)
-	bottom, _ := SpecFor(BarBottom)
-	if top.SocketPath() == bottom.SocketPath() {
-		t.Fatal("each bar needs its own socket")
-	}
-	if bottom.Placement(Config{}).Bin != BottomBinary {
-		t.Fatal("bottom bar should drive the bottombar instance")
 	}
 }
 

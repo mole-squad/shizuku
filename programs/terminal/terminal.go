@@ -69,10 +69,17 @@ var cloneRepo = func(repo, dest string) error {
 	return util.Run("", "git", "clone", "--depth", "1", repo, dest)
 }
 
-type App struct{}
+// Options configures the terminal app. The zero value adds no shell aliases.
+type Options struct {
+	Aliases []app.Alias
+}
 
-func New() *App {
-	return &App{}
+type App struct {
+	opts Options
+}
+
+func New(opts Options) *App {
+	return &App{opts: opts}
 }
 
 func (a *App) Name() string {
@@ -222,10 +229,7 @@ func (a *App) Env() (*app.EnvSetup, error) {
 			{Path: "$HOME/.local/bin", Priority: 5},
 		},
 		InitScripts: []string{zshViModeInit, ohmyposhInit},
-		Aliases: []app.Alias{
-			{Name: "c", Command: "clear"},
-			{Name: "curltime", Command: "curl -o /dev/null -s -w 'Total: %{time_total}s\\n'"},
-		},
+		Aliases:     a.opts.Aliases,
 		Functions: []app.ShellFunction{
 			{Name: "colormap", Body: colormapFunction},
 		},

@@ -64,11 +64,3 @@ func (a *App) Sync(ctx *app.Context) error {
 
 	return nil
 }
-
-func (a *App) Env() (*app.EnvSetup, error) {
-	return &app.EnvSetup{
-		Aliases: []app.Alias{
-			{Name: "md", Command: "glow"},
-		},
-	}, nil
-}
