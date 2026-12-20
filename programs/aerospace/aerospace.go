@@ -11,15 +11,36 @@ import (
 //go:embed all:contents
 var contents embed.FS
 
-// Rule runs aerospace commands when a window of the given app id is detected.
 type Rule struct {
-	AppID string
-	Run   []string
+	AppID        string
+	Workspace    string
+	Floating     bool
+	FocusFollows bool
 }
 
-// Options configures aerospace. The zero value has no window rules.
+func (r Rule) Commands() []string {
+	var cmds []string
+	if r.Floating {
+		cmds = append(cmds, "layout floating")
+	}
+	if r.Workspace != "" {
+		move := "move-node-to-workspace " + r.Workspace
+		if r.FocusFollows {
+			move += " --focus-follows-window"
+		}
+		cmds = append(cmds, move)
+	}
+	return cmds
+}
+
+type WorkspaceMonitor struct {
+	Workspace string
+	Monitors  []string
+}
+
 type Options struct {
-	Rules []Rule
+	Rules    []Rule
+	Monitors []WorkspaceMonitor
 }
 
 type App struct {
@@ -51,6 +72,7 @@ func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
 		"Gaps":        ctx.Styles.Gaps,
 		"GapOverride": ctx.Styles.GapOverride,
 		"Rules":       a.opts.Rules,
+		"Monitors":    a.opts.Monitors,
 	}
 
 	fileMap, err := app.GenerateAppFiles("aerospace", contents, data, ctx.OutDir)
