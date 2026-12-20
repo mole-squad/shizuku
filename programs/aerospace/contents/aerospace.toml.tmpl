@@ -110,8 +110,13 @@ backspace = [ 'close-all-windows-but-current', 'mode main' ]
 {{ .Workspace }} = [ {{ range $i, $m := .Monitors }}{{ if $i }}, {{ end }}'{{ $m }}'{{ end }} ]
 {{- end }}
 {{ end }}
-{{- range .Rules }}
+{{- range .Floating }}
+[[on-window-detected]]
+if.app-id = '{{ . }}'
+run = [ 'layout floating' ]
+{{ end }}
+{{- range .Workspaces }}
 [[on-window-detected]]
 if.app-id = '{{ .AppID }}'
-run = [ {{ range $i, $c := .Commands }}{{ if $i }}, {{ end }}'{{ $c }}'{{ end }} ]
+run = [ 'move-node-to-workspace {{ .Workspace }}{{ if .FocusFollows }} --focus-follows-window{{ end }}' ]
 {{ end }}

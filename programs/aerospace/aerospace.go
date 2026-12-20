@@ -11,26 +11,10 @@ import (
 //go:embed all:contents
 var contents embed.FS
 
-type Rule struct {
+type AppWorkspace struct {
 	AppID        string
 	Workspace    string
-	Floating     bool
 	FocusFollows bool
-}
-
-func (r Rule) Commands() []string {
-	var cmds []string
-	if r.Floating {
-		cmds = append(cmds, "layout floating")
-	}
-	if r.Workspace != "" {
-		move := "move-node-to-workspace " + r.Workspace
-		if r.FocusFollows {
-			move += " --focus-follows-window"
-		}
-		cmds = append(cmds, move)
-	}
-	return cmds
 }
 
 type WorkspaceMonitor struct {
@@ -39,8 +23,9 @@ type WorkspaceMonitor struct {
 }
 
 type Options struct {
-	Rules    []Rule
-	Monitors []WorkspaceMonitor
+	Workspaces []AppWorkspace
+	Floating   []string
+	Monitors   []WorkspaceMonitor
 }
 
 type App struct {
@@ -71,7 +56,8 @@ func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
 	data := map[string]any{
 		"Gaps":        ctx.Styles.Gaps,
 		"GapOverride": ctx.Styles.GapOverride,
-		"Rules":       a.opts.Rules,
+		"Workspaces":  a.opts.Workspaces,
+		"Floating":    a.opts.Floating,
 		"Monitors":    a.opts.Monitors,
 	}
 
