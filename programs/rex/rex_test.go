@@ -17,7 +17,7 @@ func generate(t *testing.T, theme styles.Theme) *app.GenerateResult {
 		Styles: styles.New(styles.WithTheme(theme)),
 	}
 
-	result, err := New().Generate(ctx)
+	result, err := New(Options{}).Generate(ctx)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

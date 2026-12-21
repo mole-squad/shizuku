@@ -22,10 +22,19 @@ type WorkspaceMonitor struct {
 	Monitors  []string
 }
 
+type WorkspaceKey struct {
+	Key          string
+	Workspace    string
+	FocusFollows bool
+}
+
 type Options struct {
-	Workspaces []AppWorkspace
-	Floating   []string
-	Monitors   []WorkspaceMonitor
+	Keys          []WorkspaceKey
+	TermWorkspace string
+	TermMoveKey   string
+	Workspaces    []AppWorkspace
+	Floating      []string
+	Monitors      []WorkspaceMonitor
 }
 
 type App struct {
@@ -54,11 +63,14 @@ func (a *App) Install(ctx *app.Context) error {
 
 func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
 	data := map[string]any{
-		"Gaps":        ctx.Styles.Gaps,
-		"GapOverride": ctx.Styles.GapOverride,
-		"Workspaces":  a.opts.Workspaces,
-		"Floating":    a.opts.Floating,
-		"Monitors":    a.opts.Monitors,
+		"Gaps":          ctx.Styles.Gaps,
+		"GapOverride":   ctx.Styles.GapOverride,
+		"Keys":          a.opts.Keys,
+		"TermWorkspace": a.opts.TermWorkspace,
+		"TermMoveKey":   a.opts.TermMoveKey,
+		"Workspaces":    a.opts.Workspaces,
+		"Floating":      a.opts.Floating,
+		"Monitors":      a.opts.Monitors,
 	}
 
 	fileMap, err := app.GenerateAppFiles("aerospace", contents, data, ctx.OutDir)

@@ -7,22 +7,16 @@
         {
           "foreground": "{{.Colors.Path}}",
           "properties": {
-            "folder_separator_icon": "/",
             "style": "full"
           },
           "style": "plain",
-          "template": "\uf07b  {{` {{ .Path }} `}}",
+          "template": "{{` {{ .Path }} `}}",
           "type": "path"
         },
         {
-          "foreground": "{{.Colors.Palette.BrightMagenta}}",
-          "powerline_symbol": "\ue0b0",
-          "properties": {
-            "fetch_stash_count": true,
-            "fetch_upstream_icon": true
-          },
+          "foreground": "{{.Colors.Primary}}",
           "style": "plain",
-          "template": "{{` {{ .UpstreamIcon }} {{ .HEAD }} `}}",
+          "template": "{{` {{ .HEAD }} `}}",
           "type": "git"
         }
       ],
@@ -32,12 +26,6 @@
       "alignment": "left",
       "newline": true,
       "segments": [
-        {
-          "foreground": "{{.Colors.Palette.Red}}",
-          "style": "plain",
-          "template": "\ue3bf ",
-          "type": "root"
-        },
         {
           "foreground": "{{.Colors.Primary}}",
           "style": "plain",

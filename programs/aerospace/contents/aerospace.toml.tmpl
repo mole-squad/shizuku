@@ -29,28 +29,18 @@ outer.right =  {{ .Gaps.OuterRight }}
 
 
 [mode.main.binding]
-alt-space = [ 'mode term', 'workspace T' ]
-
-alt-q = [ 'mode main', 'workspace 1' ]
-alt-w = [ 'mode main', 'workspace 2' ]
-alt-e = [ 'mode main', 'workspace 3' ]
-alt-r = [ 'mode main', 'workspace 4' ]
-alt-u = [ 'mode main', 'workspace 5' ]
-alt-i = [ 'mode main', 'workspace 6' ]
-alt-o = [ 'mode main', 'workspace 7' ]
-alt-p = [ 'mode main', 'workspace 8' ]
-alt-b = [ 'mode main', 'workspace P' ]
-
-alt-shift-q = 'move-node-to-workspace 1 --focus-follows-window'
-alt-shift-w = 'move-node-to-workspace 2 --focus-follows-window'
-alt-shift-e = 'move-node-to-workspace 3 --focus-follows-window'
-alt-shift-r = 'move-node-to-workspace 4 --focus-follows-window'
-alt-shift-u = 'move-node-to-workspace 5 --focus-follows-window'
-alt-shift-i = 'move-node-to-workspace 6 --focus-follows-window'
-alt-shift-o = 'move-node-to-workspace 7 --focus-follows-window'
-alt-shift-p = 'move-node-to-workspace 8 --focus-follows-window'
-alt-shift-b = 'move-node-to-workspace P'
-alt-shift-t = 'move-node-to-workspace T --focus-follows-window'
+{{- if .TermWorkspace }}
+alt-space = [ 'mode term', 'workspace {{ .TermWorkspace }}' ]
+{{- end }}
+{{ range .Keys }}
+alt-{{ .Key }} = [ 'mode main', 'workspace {{ .Workspace }}' ]
+{{- end }}
+{{ range .Keys }}
+alt-shift-{{ .Key }} = 'move-node-to-workspace {{ .Workspace }}{{ if .FocusFollows }} --focus-follows-window{{ end }}'
+{{- end }}
+{{- if .TermWorkspace }}
+alt-shift-{{ .TermMoveKey }} = 'move-node-to-workspace {{ .TermWorkspace }} --focus-follows-window'
+{{- end }}
 
 alt-tab = 'workspace-back-and-forth'
 alt-shift-tab = [
@@ -63,30 +53,16 @@ alt-shift-semicolon = 'mode service'
 alt-shift-h = [ 'layout floating', 'exec-and-forget osascript -l JavaScript ~/.config/aerospace/half.js left' ]
 alt-shift-l = [ 'layout floating', 'exec-and-forget osascript -l JavaScript ~/.config/aerospace/half.js right' ]
 
-
+{{ if .TermWorkspace }}
 [mode.term.binding]
 alt-space = [ 'mode main', 'workspace-back-and-forth' ]
-
-alt-q = [ 'mode main', 'workspace 1' ]
-alt-w = [ 'mode main', 'workspace 2' ]
-alt-e = [ 'mode main', 'workspace 3' ]
-alt-r = [ 'mode main', 'workspace 4' ]
-alt-u = [ 'mode main', 'workspace 5' ]
-alt-i = [ 'mode main', 'workspace 6' ]
-alt-o = [ 'mode main', 'workspace 7' ]
-alt-p = [ 'mode main', 'workspace 8' ]
-alt-b = [ 'mode main', 'workspace P' ]
-
-alt-shift-q = 'move-node-to-workspace 1 --focus-follows-window'
-alt-shift-w = 'move-node-to-workspace 2 --focus-follows-window'
-alt-shift-e = 'move-node-to-workspace 3 --focus-follows-window'
-alt-shift-r = 'move-node-to-workspace 4 --focus-follows-window'
-alt-shift-u = 'move-node-to-workspace 5 --focus-follows-window'
-alt-shift-i = 'move-node-to-workspace 6 --focus-follows-window'
-alt-shift-o = 'move-node-to-workspace 7 --focus-follows-window'
-alt-shift-p = 'move-node-to-workspace 8 --focus-follows-window'
-alt-shift-b = 'move-node-to-workspace P'
-alt-shift-t = 'move-node-to-workspace T --focus-follows-window'
+{{ range .Keys }}
+alt-{{ .Key }} = [ 'mode main', 'workspace {{ .Workspace }}' ]
+{{- end }}
+{{ range .Keys }}
+alt-shift-{{ .Key }} = 'move-node-to-workspace {{ .Workspace }}{{ if .FocusFollows }} --focus-follows-window{{ end }}'
+{{- end }}
+alt-shift-{{ .TermMoveKey }} = 'move-node-to-workspace {{ .TermWorkspace }} --focus-follows-window'
 
 alt-tab = 'workspace-back-and-forth'
 alt-shift-tab = [
@@ -96,7 +72,7 @@ alt-shift-tab = [
 
 alt-shift-semicolon = 'mode service'
 
-
+{{ end }}
 [mode.service.binding]
 esc = [ 'reload-config', 'mode main' ]
 r = [ 'flatten-workspace-tree', 'mode main' ]

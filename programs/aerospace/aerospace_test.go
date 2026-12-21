@@ -31,6 +31,35 @@ func TestGenerate_DefaultsHaveNothingPersonal(t *testing.T) {
 	}
 }
 
+func TestGenerate_DefaultsHaveNoWorkspaceKeys(t *testing.T) {
+	got := render(t, Options{})
+	for _, unwanted := range []string{"mode term", "workspace-back-and-forth' ]\n\nalt-q", "alt-q"} {
+		if strings.Contains(got, unwanted) {
+			t.Fatalf("default config must not contain %q:\n%s", unwanted, got)
+		}
+	}
+}
+
+func TestGenerate_RendersKeysAndTermWorkspace(t *testing.T) {
+	got := render(t, Options{
+		Keys:          []WorkspaceKey{{Key: "q", Workspace: "1", FocusFollows: true}, {Key: "b", Workspace: "web"}},
+		TermWorkspace: "term",
+		TermMoveKey:   "t",
+	})
+	for _, want := range []string{
+		"alt-space = [ 'mode term', 'workspace term' ]",
+		"alt-q = [ 'mode main', 'workspace 1' ]",
+		"alt-shift-q = 'move-node-to-workspace 1 --focus-follows-window'",
+		"alt-shift-b = 'move-node-to-workspace web'\n",
+		"alt-shift-t = 'move-node-to-workspace term --focus-follows-window'",
+		"[mode.term.binding]",
+	} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q:\n%s", want, got)
+		}
+	}
+}
+
 func TestGenerate_RendersWorkspaces(t *testing.T) {
 	got := render(t, Options{Workspaces: []AppWorkspace{
 		{AppID: "com.example.focus", Workspace: "T", FocusFollows: true},

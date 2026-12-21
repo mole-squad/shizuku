@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"path/filepath"
+	"strconv"
 
 	"github.com/mole-squad/shizuku/app"
 	"github.com/mole-squad/shizuku/pkg"
@@ -24,10 +25,49 @@ const (
 	settingsFile = "settings.lua"
 )
 
-type App struct{}
+type KeyForward struct {
+	From string
+	To   string
+}
 
-func New() *App {
-	return &App{}
+type Setting struct {
+	Key   string
+	Value any
+}
+
+type Options struct {
+	KeyForwards []KeyForward
+	Settings    []Setting
+}
+
+type App struct {
+	opts Options
+}
+
+func New(opts Options) *App {
+	return &App{opts: opts}
+}
+
+type luaSetting struct {
+	Key   string
+	Value string
+}
+
+func luaSettings(settings []Setting) ([]luaSetting, error) {
+	out := make([]luaSetting, 0, len(settings))
+	for _, s := range settings {
+		var value string
+		switch v := s.Value.(type) {
+		case string:
+			value = strconv.Quote(v)
+		case bool, int, int64, float64:
+			value = fmt.Sprint(v)
+		default:
+			return nil, fmt.Errorf("rex setting %q has unsupported value type %T", s.Key, s.Value)
+		}
+		out = append(out, luaSetting{Key: s.Key, Value: value})
+	}
+	return out, nil
 }
 
 func (a *App) Name() string {
@@ -40,11 +80,18 @@ func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
 		return nil, fmt.Errorf("theme %q has type %q; rex needs light or dark", theme.Name, theme.Type)
 	}
 
+	settings, err := luaSettings(a.opts.Settings)
+	if err != nil {
+		return nil, err
+	}
+
 	data := map[string]any{
-		"Name":       theme.Name,
-		"Type":       theme.Type,
-		"Colors":     theme.Colors,
-		"Background": theme.Colors.Surface,
+		"KeyForwards": a.opts.KeyForwards,
+		"Settings":    settings,
+		"Name":        theme.Name,
+		"Type":        theme.Type,
+		"Colors":      theme.Colors,
+		"Background":  theme.Colors.Surface,
 	}
 
 	fileMap, err := app.GenerateAppFiles("rex", contents, data, ctx.OutDir)
