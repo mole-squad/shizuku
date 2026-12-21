@@ -122,3 +122,31 @@ func TestIdentityAppliesOnlyToMatchingRemotes(t *testing.T) {
 		}
 	}
 }
+
+func readGlobalIgnore(t *testing.T, opts Options) string {
+	t.Helper()
+	_, result := generateWithHome(t, opts)
+
+	path, ok := result.FileMap[".gitignore_global"]
+	if !ok {
+		t.Fatalf("expected .gitignore_global in file map, got %v", result.FileMap)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("failed to read .gitignore_global: %v", err)
+	}
+	return string(data)
+}
+
+func TestGenerateWithoutGlobalIgnoresWritesNoEntries(t *testing.T) {
+	if got := readGlobalIgnore(t, Options{}); got != "" {
+		t.Errorf("expected no entries, got:\n%q", got)
+	}
+}
+
+func TestGenerateWritesExactlyTheGivenGlobalIgnores(t *testing.T) {
+	got := readGlobalIgnore(t, Options{GlobalIgnores: []string{"build/", "**/.cache/*.tmp"}})
+	if want := "build/\n**/.cache/*.tmp\n"; got != want {
+		t.Errorf("expected %q, got %q", want, got)
+	}
+}

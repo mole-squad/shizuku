@@ -34,7 +34,8 @@ type Identity struct {
 }
 
 type Options struct {
-	Identities []Identity
+	Identities    []Identity
+	GlobalIgnores []string
 }
 
 type App struct {
@@ -153,7 +154,7 @@ func (a *App) AgentConfig() app.AgentConfig {
 }
 
 func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
-	fileMap, err := app.GenerateAppFiles("git", contents, nil, ctx.OutDir)
+	fileMap, err := app.GenerateAppFiles("git", contents, map[string]any{"GlobalIgnores": a.opts.GlobalIgnores}, ctx.OutDir)
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate app files: %w", err)
 	}
