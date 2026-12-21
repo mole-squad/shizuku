@@ -67,6 +67,16 @@ b := shizuku.New(
 )
 ```
 
+## Releases
+
+Every push to `main` runs `.github/workflows/release.yml`, which tags the next `vX.Y.Z` after the latest `v*` tag and creates a GitHub release with generated notes. The first release is `v0.1.0`. The bump comes from the head commit message (the squash-merge title or body):
+
+- default: patch
+- `#minor`: minor
+- `#major`: major
+
+A commit that is already tagged is skipped.
+
 ## Themes and styles
 
 `shizuku.WithStyles(styles.New(styles.WithTheme(themes.Monade), ...))` sets the theme, window opacity and gaps that apps read when they render their templates. `styles/themes` holds the ready-made themes (`themes.All`).
