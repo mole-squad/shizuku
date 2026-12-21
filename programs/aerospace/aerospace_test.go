@@ -31,6 +31,38 @@ func TestGenerate_DefaultsHaveNothingPersonal(t *testing.T) {
 	}
 }
 
+func TestGenerate_DefaultsHaveNoWorkspaceKeys(t *testing.T) {
+	got := render(t, Options{})
+	for _, unwanted := range []string{"alt-space", "alt-q", "[mode.term"} {
+		if strings.Contains(got, unwanted) {
+			t.Fatalf("default config must not contain %q:\n%s", unwanted, got)
+		}
+	}
+}
+
+func TestGenerate_RendersBindingsAndModes(t *testing.T) {
+	got := render(t, Options{
+		Keys:              []WorkspaceKey{{Key: "q", Workspace: "1", FocusFollows: true}, {Key: "b", Workspace: "web"}},
+		Bindings:          []Binding{{Key: "alt-space", Commands: []string{"mode extra", "workspace x"}}},
+		BindingsAfterKeys: []Binding{{Key: "alt-shift-x", Commands: []string{"move-node-to-workspace x"}}},
+		Modes: []Mode{{Name: "extra", Groups: [][]Binding{
+			{{Key: "alt-space", Commands: []string{"mode main"}}},
+			{{Key: "alt-tab", Commands: []string{"a", "b"}, Multiline: true}},
+		}}},
+	})
+	for _, want := range []string{
+		"alt-space = [ 'mode extra', 'workspace x' ]",
+		"alt-q = [ 'mode main', 'workspace 1' ]",
+		"alt-shift-q = 'move-node-to-workspace 1 --focus-follows-window'",
+		"alt-shift-b = 'move-node-to-workspace web'\nalt-shift-x = 'move-node-to-workspace x'",
+		"[mode.extra.binding]\nalt-space = 'mode main'\n\nalt-tab = [\n  'a',\n  'b'\n]\n",
+	} {
+		if !strings.Contains(got, want) {
+			t.Fatalf("missing %q:\n%s", want, got)
+		}
+	}
+}
+
 func TestGenerate_RendersWorkspaces(t *testing.T) {
 	got := render(t, Options{Workspaces: []AppWorkspace{
 		{AppID: "com.example.focus", Workspace: "T", FocusFollows: true},

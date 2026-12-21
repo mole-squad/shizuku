@@ -70,8 +70,15 @@ var cloneRepo = func(repo, dest string) error {
 }
 
 // Options configures the terminal app. The zero value adds no shell aliases.
+type PromptOptions struct {
+	FolderIcon    bool
+	GitStatus     bool
+	RootIndicator bool
+}
+
 type Options struct {
 	Aliases []app.Alias
+	Prompt  PromptOptions
 }
 
 type App struct {
@@ -197,6 +204,7 @@ func ensureLine(path, line, marker string) error {
 func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
 	data := map[string]any{
 		"Colors": ctx.Styles.Theme.Colors,
+		"Prompt": a.opts.Prompt,
 	}
 
 	fileMap, err := app.GenerateAppFiles("terminal", contents, data, ctx.OutDir)

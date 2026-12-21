@@ -1,18 +1,46 @@
 local settings = {
   ["interface.appearance.scheme"] = "{{.Type}}",
-  ["interface.appearance.style"] = "glass",
+{{- with .Settings}}
+{{- if .Style}}
+  ["interface.appearance.style"] = "{{.Style}}",
+{{- end}}
+{{- if .Tint}}
   ["interface.appearance.tint"] = true,
-  ["interface.toolbar.layout"] = "left",
-  ["interface.toolbar.auto_hide_toolbar"] = "always_show",
-  ["interface.panes.density"] = "comfortable",
-  ["interface.panes.headers"] = "always_show",
+{{- end}}
+{{- if .ToolbarLayout}}
+  ["interface.toolbar.layout"] = "{{.ToolbarLayout}}",
+{{- end}}
+{{- if .ToolbarVisibility}}
+  ["interface.toolbar.auto_hide_toolbar"] = "{{.ToolbarVisibility}}",
+{{- end}}
+{{- if .PaneDensity}}
+  ["interface.panes.density"] = "{{.PaneDensity}}",
+{{- end}}
+{{- if .PaneHeaders}}
+  ["interface.panes.headers"] = "{{.PaneHeaders}}",
+{{- end}}
+{{- if .ActiveBorder}}
   ["interface.active_panes.active_border"] = true,
-  ["interface.active_panes.active_border_color"] = "accent",
-  ["interface.app_icon.show_app_icon"] = "dock_and_menu_bar",
-  ["notifications.overview.position"] = "bottom_left",
+{{- end}}
+{{- if .ActiveBorderColor}}
+  ["interface.active_panes.active_border_color"] = "{{.ActiveBorderColor}}",
+{{- end}}
+{{- if .AppIcon}}
+  ["interface.app_icon.show_app_icon"] = "{{.AppIcon}}",
+{{- end}}
+{{- if .NotificationPosition}}
+  ["notifications.overview.position"] = "{{.NotificationPosition}}",
+{{- end}}
+{{- end}}
   ["themes.{{.Type}}.palette"] = "{{.Name}}",
+{{- with .Settings}}
+{{- if .CopyOnSelect}}
   ["terminal.selection.copy_on_select"] = true,
+{{- end}}
+{{- if .TerminalPalette}}
   ["terminal.colors.palette"] = true,
+{{- end}}
+{{- end}}
 }
 
 for name, value in pairs(settings) do

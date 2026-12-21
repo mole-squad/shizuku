@@ -24,7 +24,8 @@ const (
 )
 
 type Options struct {
-	Steel bool
+	Steel     bool
+	ThemeName string
 }
 
 type App struct {
@@ -110,11 +111,21 @@ func (a *App) AgentConfig() app.AgentConfig {
 }
 
 func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
+	themeName := a.opts.ThemeName
+	if themeName == "" {
+		themeName = ctx.Styles.Theme.Name
+	}
+
 	fileMap, err := app.GenerateAppFiles("helix", contents, map[string]any{
-		"Colors": ctx.Styles.Theme.Colors,
+		"Colors":    ctx.Styles.Theme.Colors,
+		"ThemeName": themeName,
 	}, ctx.OutDir)
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate app files: %w", err)
+	}
+	if file, ok := fileMap["themes/theme.toml"]; ok {
+		delete(fileMap, "themes/theme.toml")
+		fileMap["themes/"+themeName+".toml"] = file
 	}
 	if !a.opts.Steel {
 		for name := range fileMap {

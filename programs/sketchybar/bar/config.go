@@ -24,6 +24,8 @@ type MarginOverride struct {
 type Config struct {
 	Colors         Colors          `json:"colors"`
 	Badges         []string        `json:"badges,omitempty"`
+	NoPet          bool            `json:"noPet,omitempty"`
+	NoKaomoji      bool            `json:"noKaomoji,omitempty"`
 	Margin         int             `json:"margin"`
 	TopGap         int             `json:"topGap"`
 	BottomGap      int             `json:"bottomGap"`

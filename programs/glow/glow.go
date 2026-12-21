@@ -12,10 +12,16 @@ import (
 //go:embed all:contents
 var contents embed.FS
 
-type App struct{}
+type Options struct {
+	ThemeName string
+}
 
-func New() *App {
-	return &App{}
+type App struct {
+	opts Options
+}
+
+func New(opts Options) *App {
+	return &App{opts: opts}
 }
 
 func (a *App) Name() string {
@@ -36,14 +42,25 @@ func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
 		return nil, fmt.Errorf("failed to get home directory: %w", err)
 	}
 
+	themeName := a.opts.ThemeName
+	if themeName == "" {
+		themeName = ctx.Styles.Theme.Name
+	}
+
 	data := map[string]any{
-		"Styles":  ctx.Styles,
-		"HomeDir": homeDir,
+		"Styles":    ctx.Styles,
+		"HomeDir":   homeDir,
+		"ThemeName": themeName,
 	}
 
 	fileMap, err := app.GenerateAppFiles("glow", contents, data, ctx.OutDir)
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate app files: %w", err)
+	}
+
+	if file, ok := fileMap["style.json"]; ok {
+		delete(fileMap, "style.json")
+		fileMap[themeName+".json"] = file
 	}
 
 	return &app.GenerateResult{

@@ -17,7 +17,7 @@ func generate(t *testing.T, theme styles.Theme) *app.GenerateResult {
 		Styles: styles.New(styles.WithTheme(theme)),
 	}
 
-	result, err := New().Generate(ctx)
+	result, err := New(Options{}).Generate(ctx)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -94,5 +94,19 @@ func TestAppClientsKeepsConnectedApps(t *testing.T) {
 	}
 	if strings.Join(ids, ",") != "client:a,client:e" {
 		t.Errorf("expected connected app clients, got %v", ids)
+	}
+}
+
+func TestSettingsPaletteKeepsPosition(t *testing.T) {
+	ctx := &app.Context{OutDir: t.TempDir(), Styles: styles.New(styles.WithTheme(themes.Sylveon))}
+	opts := Options{Settings: Settings{Style: "glass", NotificationPosition: "bottom_left", CopyOnSelect: true}}
+	result, err := New(opts).Generate(ctx)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	got := read(t, result.FileMap["settings.lua"])
+	a, p, c := strings.Index(got, "bottom_left"), strings.Index(got, ".palette"), strings.Index(got, "copy_on_select")
+	if !(a < p && p < c) {
+		t.Errorf("palette not between notification position and copy_on_select:\n%s", got)
 	}
 }

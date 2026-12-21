@@ -21,7 +21,9 @@ const (
 )
 
 type Options struct {
-	Badges []string
+	Badges    []string
+	NoPet     bool
+	NoKaomoji bool
 }
 
 type App struct {
@@ -71,6 +73,8 @@ func (a *App) barConfig(ctx *app.Context) bar.Config {
 			PopupBorder:     util.HexToARGB(colors.SurfaceBorder, 100),
 		},
 		Badges:    a.opts.Badges,
+		NoPet:     a.opts.NoPet,
+		NoKaomoji: a.opts.NoKaomoji,
 		Margin:    ctx.Styles.Gaps.OuterLeft,
 		TopGap:    ctx.Styles.Gaps.OuterTop,
 		BottomGap: ctx.Styles.Gaps.OuterBottom,

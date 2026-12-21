@@ -24,10 +24,37 @@ const (
 	settingsFile = "settings.lua"
 )
 
-type App struct{}
+type KeyForward struct {
+	From string
+	To   string
+}
 
-func New() *App {
-	return &App{}
+type Settings struct {
+	Style                string
+	Tint                 bool
+	ToolbarLayout        string
+	ToolbarVisibility    string
+	PaneDensity          string
+	PaneHeaders          string
+	ActiveBorder         bool
+	ActiveBorderColor    string
+	AppIcon              string
+	NotificationPosition string
+	CopyOnSelect         bool
+	TerminalPalette      bool
+}
+
+type Options struct {
+	KeyForwards []KeyForward
+	Settings    Settings
+}
+
+type App struct {
+	opts Options
+}
+
+func New(opts Options) *App {
+	return &App{opts: opts}
 }
 
 func (a *App) Name() string {
@@ -41,10 +68,12 @@ func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
 	}
 
 	data := map[string]any{
-		"Name":       theme.Name,
-		"Type":       theme.Type,
-		"Colors":     theme.Colors,
-		"Background": theme.Colors.Surface,
+		"KeyForwards": a.opts.KeyForwards,
+		"Settings":    a.opts.Settings,
+		"Name":        theme.Name,
+		"Type":        theme.Type,
+		"Colors":      theme.Colors,
+		"Background":  theme.Colors.Surface,
 	}
 
 	fileMap, err := app.GenerateAppFiles("rex", contents, data, ctx.OutDir)

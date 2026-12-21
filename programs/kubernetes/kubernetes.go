@@ -34,10 +34,22 @@ func McpServer() map[string]any {
 	}
 }
 
-type App struct{}
+type K9sOptions struct {
+	ScreenDumpDir string
+	RefreshRate   int
+	ReadOnly      bool
+}
 
-func New() *App {
-	return &App{}
+type Options struct {
+	K9s K9sOptions
+}
+
+type App struct {
+	opts Options
+}
+
+func New(opts Options) *App {
+	return &App{opts: opts}
 }
 
 func (a *App) Name() string {
@@ -73,6 +85,7 @@ func (a *App) Install(ctx *app.Context) error {
 func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
 	data := map[string]any{
 		"Styles": ctx.Styles,
+		"K9s":    a.opts.K9s,
 	}
 
 	fileMap, err := app.GenerateAppFiles("kubernetes", contents, data, ctx.OutDir)

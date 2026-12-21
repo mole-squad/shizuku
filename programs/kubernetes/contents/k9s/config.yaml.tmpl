@@ -1,9 +1,13 @@
 k9s:
   liveViewAutoRefresh: false
-  screenDumpDir: /tmp/k9s-screens
-  refreshRate: 2
+{{- if .K9s.ScreenDumpDir }}
+  screenDumpDir: {{ .K9s.ScreenDumpDir }}
+{{- end }}
+{{- if .K9s.RefreshRate }}
+  refreshRate: {{ .K9s.RefreshRate }}
+{{- end }}
   maxConnRetry: 5
-  readOnly: true
+  readOnly: {{ .K9s.ReadOnly }}
   noExitOnCtrlC: false
   ui:
     enableMouse: false
