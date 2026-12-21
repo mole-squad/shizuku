@@ -3,6 +3,7 @@ package aerospace
 import (
 	"embed"
 	"fmt"
+	"strings"
 
 	"github.com/mole-squad/shizuku/app"
 	"github.com/mole-squad/shizuku/util"
@@ -28,13 +29,60 @@ type WorkspaceKey struct {
 	FocusFollows bool
 }
 
+type Binding struct {
+	Key       string
+	Commands  []string
+	Multiline bool
+}
+
+type Mode struct {
+	Name   string
+	Groups [][]Binding
+}
+
 type Options struct {
-	Keys          []WorkspaceKey
-	TermWorkspace string
-	TermMoveKey   string
-	Workspaces    []AppWorkspace
-	Floating      []string
-	Monitors      []WorkspaceMonitor
+	Keys              []WorkspaceKey
+	Bindings          []Binding
+	BindingsAfterKeys []Binding
+	Modes             []Mode
+	Workspaces        []AppWorkspace
+	Floating          []string
+	Monitors          []WorkspaceMonitor
+}
+
+func (b Binding) render() string {
+	quoted := make([]string, len(b.Commands))
+	for i, c := range b.Commands {
+		quoted[i] = "'" + c + "'"
+	}
+	switch {
+	case len(quoted) == 1:
+		return b.Key + " = " + quoted[0]
+	case b.Multiline:
+		return b.Key + " = [\n  " + strings.Join(quoted, ",\n  ") + "\n]"
+	default:
+		return b.Key + " = [ " + strings.Join(quoted, ", ") + " ]"
+	}
+}
+
+func renderBindings(bindings []Binding) []string {
+	out := make([]string, len(bindings))
+	for i, b := range bindings {
+		out[i] = b.render()
+	}
+	return out
+}
+
+func renderModes(modes []Mode) []string {
+	out := make([]string, len(modes))
+	for i, m := range modes {
+		groups := make([]string, len(m.Groups))
+		for j, g := range m.Groups {
+			groups[j] = strings.Join(renderBindings(g), "\n")
+		}
+		out[i] = "[mode." + m.Name + ".binding]\n" + strings.Join(groups, "\n\n") + "\n"
+	}
+	return out
 }
 
 type App struct {
@@ -63,14 +111,15 @@ func (a *App) Install(ctx *app.Context) error {
 
 func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
 	data := map[string]any{
-		"Gaps":          ctx.Styles.Gaps,
-		"GapOverride":   ctx.Styles.GapOverride,
-		"Keys":          a.opts.Keys,
-		"TermWorkspace": a.opts.TermWorkspace,
-		"TermMoveKey":   a.opts.TermMoveKey,
-		"Workspaces":    a.opts.Workspaces,
-		"Floating":      a.opts.Floating,
-		"Monitors":      a.opts.Monitors,
+		"Gaps":              ctx.Styles.Gaps,
+		"GapOverride":       ctx.Styles.GapOverride,
+		"Keys":              a.opts.Keys,
+		"Bindings":          renderBindings(a.opts.Bindings),
+		"BindingsAfterKeys": renderBindings(a.opts.BindingsAfterKeys),
+		"Modes":             renderModes(a.opts.Modes),
+		"Workspaces":        a.opts.Workspaces,
+		"Floating":          a.opts.Floating,
+		"Monitors":          a.opts.Monitors,
 	}
 
 	fileMap, err := app.GenerateAppFiles("aerospace", contents, data, ctx.OutDir)

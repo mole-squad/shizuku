@@ -15,7 +15,7 @@ func Items(cfg Config, runner Runner) []Item {
 		NewBluetooth(runner, c),
 		NewNetwork(runner, c, mood),
 	}
-	if cfg.Kaomoji {
+	if !cfg.NoKaomoji {
 		items = slices.Insert(items, 4, Item(NewKaomoji(mood, c)))
 	}
 	if len(cfg.Badges) > 0 {

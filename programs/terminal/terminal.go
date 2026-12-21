@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"text/template"
 
 	"github.com/mole-squad/shizuku/app"
 	"github.com/mole-squad/shizuku/pkg"
@@ -71,9 +70,15 @@ var cloneRepo = func(repo, dest string) error {
 }
 
 // Options configures the terminal app. The zero value adds no shell aliases.
+type PromptOptions struct {
+	FolderIcon    bool
+	GitStatus     bool
+	RootIndicator bool
+}
+
 type Options struct {
-	Aliases  []app.Alias
-	OhMyPosh string
+	Aliases []app.Alias
+	Prompt  PromptOptions
 }
 
 type App struct {
@@ -199,25 +204,12 @@ func ensureLine(path, line, marker string) error {
 func (a *App) Generate(ctx *app.Context) (*app.GenerateResult, error) {
 	data := map[string]any{
 		"Colors": ctx.Styles.Theme.Colors,
+		"Prompt": a.opts.Prompt,
 	}
 
 	fileMap, err := app.GenerateAppFiles("terminal", contents, data, ctx.OutDir)
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate app files: %w", err)
-	}
-
-	if a.opts.OhMyPosh != "" {
-		tmpl, err := template.New("ohmyposh.json").Parse(a.opts.OhMyPosh)
-		if err != nil {
-			return nil, fmt.Errorf("failed to parse oh-my-posh config: %w", err)
-		}
-		var buf bytes.Buffer
-		if err := tmpl.Execute(&buf, data); err != nil {
-			return nil, fmt.Errorf("failed to render oh-my-posh config: %w", err)
-		}
-		if err := os.WriteFile(fileMap["ohmyposh.json"], buf.Bytes(), 0o644); err != nil {
-			return nil, fmt.Errorf("failed to write oh-my-posh config: %w", err)
-		}
 	}
 
 	return &app.GenerateResult{

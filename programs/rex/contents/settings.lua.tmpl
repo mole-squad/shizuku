@@ -1,7 +1,46 @@
 local settings = {
   ["interface.appearance.scheme"] = "{{.Type}}",
-{{range .Settings}}  ["{{.Key}}"] = {{.Value}},
-{{end}}  ["themes.{{.Type}}.palette"] = "{{.Name}}",
+{{- with .Settings}}
+{{- if .Style}}
+  ["interface.appearance.style"] = "{{.Style}}",
+{{- end}}
+{{- if .Tint}}
+  ["interface.appearance.tint"] = true,
+{{- end}}
+{{- if .ToolbarLayout}}
+  ["interface.toolbar.layout"] = "{{.ToolbarLayout}}",
+{{- end}}
+{{- if .ToolbarVisibility}}
+  ["interface.toolbar.auto_hide_toolbar"] = "{{.ToolbarVisibility}}",
+{{- end}}
+{{- if .PaneDensity}}
+  ["interface.panes.density"] = "{{.PaneDensity}}",
+{{- end}}
+{{- if .PaneHeaders}}
+  ["interface.panes.headers"] = "{{.PaneHeaders}}",
+{{- end}}
+{{- if .ActiveBorder}}
+  ["interface.active_panes.active_border"] = true,
+{{- end}}
+{{- if .ActiveBorderColor}}
+  ["interface.active_panes.active_border_color"] = "{{.ActiveBorderColor}}",
+{{- end}}
+{{- if .AppIcon}}
+  ["interface.app_icon.show_app_icon"] = "{{.AppIcon}}",
+{{- end}}
+{{- if .NotificationPosition}}
+  ["notifications.overview.position"] = "{{.NotificationPosition}}",
+{{- end}}
+{{- end}}
+  ["themes.{{.Type}}.palette"] = "{{.Name}}",
+{{- with .Settings}}
+{{- if .CopyOnSelect}}
+  ["terminal.selection.copy_on_select"] = true,
+{{- end}}
+{{- if .TerminalPalette}}
+  ["terminal.colors.palette"] = true,
+{{- end}}
+{{- end}}
 }
 
 for name, value in pairs(settings) do

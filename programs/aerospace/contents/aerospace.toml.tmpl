@@ -29,8 +29,8 @@ outer.right =  {{ .Gaps.OuterRight }}
 
 
 [mode.main.binding]
-{{- if .TermWorkspace }}
-alt-space = [ 'mode term', 'workspace {{ .TermWorkspace }}' ]
+{{- range .Bindings }}
+{{ . }}
 {{- end }}
 {{ range .Keys }}
 alt-{{ .Key }} = [ 'mode main', 'workspace {{ .Workspace }}' ]
@@ -38,8 +38,8 @@ alt-{{ .Key }} = [ 'mode main', 'workspace {{ .Workspace }}' ]
 {{ range .Keys }}
 alt-shift-{{ .Key }} = 'move-node-to-workspace {{ .Workspace }}{{ if .FocusFollows }} --focus-follows-window{{ end }}'
 {{- end }}
-{{- if .TermWorkspace }}
-alt-shift-{{ .TermMoveKey }} = 'move-node-to-workspace {{ .TermWorkspace }} --focus-follows-window'
+{{- range .BindingsAfterKeys }}
+{{ . }}
 {{- end }}
 
 alt-tab = 'workspace-back-and-forth'
@@ -53,25 +53,8 @@ alt-shift-semicolon = 'mode service'
 alt-shift-h = [ 'layout floating', 'exec-and-forget osascript -l JavaScript ~/.config/aerospace/half.js left' ]
 alt-shift-l = [ 'layout floating', 'exec-and-forget osascript -l JavaScript ~/.config/aerospace/half.js right' ]
 
-{{ if .TermWorkspace }}
-[mode.term.binding]
-alt-space = [ 'mode main', 'workspace-back-and-forth' ]
-{{ range .Keys }}
-alt-{{ .Key }} = [ 'mode main', 'workspace {{ .Workspace }}' ]
-{{- end }}
-{{ range .Keys }}
-alt-shift-{{ .Key }} = 'move-node-to-workspace {{ .Workspace }}{{ if .FocusFollows }} --focus-follows-window{{ end }}'
-{{- end }}
-alt-shift-{{ .TermMoveKey }} = 'move-node-to-workspace {{ .TermWorkspace }} --focus-follows-window'
-
-alt-tab = 'workspace-back-and-forth'
-alt-shift-tab = [
-  'move-workspace-to-monitor --wrap-around next',
-  'exec-and-forget $triggerWorkspaceMonitorChange'
-]
-
-alt-shift-semicolon = 'mode service'
-
+{{ range .Modes }}
+{{ . }}
 {{ end }}
 [mode.service.binding]
 esc = [ 'reload-config', 'mode main' ]

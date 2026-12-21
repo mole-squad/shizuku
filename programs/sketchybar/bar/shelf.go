@@ -188,7 +188,7 @@ func tilePad(edge bool, inner int) int {
 func BottomItems(cfg Config, runner Runner) []Item {
 	c := cfg.Colors
 	items := []Item{NewLayout(runner, cfg.Margin, cfg.MarginOverride, cfg.HideOnMonitor)}
-	if cfg.Pet {
+	if !cfg.NoPet {
 		items = append(items, NewPet(runner, c))
 	}
 	return append(items, NewSpaceTiles(runner, c))

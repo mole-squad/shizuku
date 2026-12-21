@@ -7,16 +7,30 @@
         {
           "foreground": "{{.Colors.Path}}",
           "properties": {
+{{- if .Prompt.FolderIcon }}
+            "folder_separator_icon": "/",
+{{- end }}
             "style": "full"
           },
           "style": "plain",
-          "template": "{{` {{ .Path }} `}}",
+          "template": "{{ if .Prompt.FolderIcon }}\uf07b  {{ end }}{{` {{ .Path }} `}}",
           "type": "path"
         },
         {
+{{- if .Prompt.GitStatus }}
+          "foreground": "{{.Colors.Palette.BrightMagenta}}",
+          "powerline_symbol": "\ue0b0",
+          "properties": {
+            "fetch_stash_count": true,
+            "fetch_upstream_icon": true
+          },
+          "style": "plain",
+          "template": "{{` {{ .UpstreamIcon }} {{ .HEAD }} `}}",
+{{- else }}
           "foreground": "{{.Colors.Primary}}",
           "style": "plain",
           "template": "{{` {{ .HEAD }} `}}",
+{{- end }}
           "type": "git"
         }
       ],
@@ -26,6 +40,14 @@
       "alignment": "left",
       "newline": true,
       "segments": [
+{{- if .Prompt.RootIndicator }}
+        {
+          "foreground": "{{.Colors.Palette.Red}}",
+          "style": "plain",
+          "template": "\ue3bf ",
+          "type": "root"
+        },
+{{- end }}
         {
           "foreground": "{{.Colors.Primary}}",
           "style": "plain",
