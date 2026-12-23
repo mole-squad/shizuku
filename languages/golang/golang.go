@@ -65,6 +65,10 @@ func (a *App) AgentConfig() app.AgentConfig {
 			"go mod tidy:*",
 			"task:*",
 		},
+		SandboxAllowedDomains: []string{
+			"proxy.golang.org",
+			"sum.golang.org",
+		},
 		SandboxAllowRead: []string{
 			"~/go/pkg",
 		},
